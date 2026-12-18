@@ -69,7 +69,7 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .task.on{box-shadow:inset 0 0 0 2px var(--or),var(--sh)}
 .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .th .name{flex:1 1 140px;font-weight:600;overflow-wrap:anywhere}
-.done>.name,.step.done span{text-decoration:line-through;color:var(--soft)}
+.done>.name,.step.done>span:not(.times){text-decoration:line-through;color:var(--soft)}
 .chk{appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--or);flex:none;cursor:pointer;display:grid;place-items:center;margin:0;background:var(--card)}
 .chk:checked{background:var(--or)}
 .chk:checked::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
@@ -111,12 +111,13 @@ footer{color:var(--soft);font-size:14px;padding-block:28px 40px;display:flex;jus
 #toast button{background:var(--or);color:#fff;min-height:36px}
 @media(prefers-reduced-motion:reduce){#rFg{transition:none}html{scroll-behavior:auto}}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-.step{flex-wrap:wrap;padding:4px 0}
-.step span{flex:1 1 140px}
-.times{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--soft)}
-input[type=time]{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:12px;padding:0 6px;background:var(--orl);color:var(--ord);font-weight:600;width:auto;min-width:122px}
-.addStep{flex-wrap:wrap}
-.addStep input[type=text]{flex:1 1 180px}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr) 40px;column-gap:10px;row-gap:4px;align-items:center;padding:6px 0}
+.step>.times{grid-column:2;grid-row:2}
+.step>button{grid-column:3;grid-row:1}
+.addStep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.addStep>input[type=text]{grid-column:1/-1}
+.times{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+input[type=time]{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:12px;padding:0 8px;background:var(--orl);color:var(--ord);font-weight:600;width:auto;min-height:36px}
 #splitBox input[type=text]{flex:1 1 220px}
 #fTime{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:600;font-size:14px;color:var(--ord);background:var(--orl);border-radius:999px;padding:4px 12px}
 #fTime:empty{display:none}
@@ -126,6 +127,7 @@ input[type=time]{font:inherit;font-size:16px;min-height:40px;border:0;border-rad
 :root[data-theme=dark] .ico{background:#34314a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ico{background:#34314a}}
 .hadd select{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:14px;padding:0 10px;background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+@media(max-width:500px){.steps,.addStep,.bar{margin-left:0}}
 </style>
 </head>
 <body>
@@ -304,8 +306,8 @@ function renderList(){
       ${n?`<div class="bar"><i style="width:${Math.round(k/n*100)}%"></i></div>`:''}
       ${t.open?`<div class="steps">${t.steps.map(s=>`<div class="step${s.d?' done':''}" data-s="${s.id}">
           <input type="checkbox" class="chk" data-a="sdone" ${s.d?'checked':''} aria-label="Mark step done"><span>${esc(s.t)}</span>
-          <span class="times"><input type="time" data-a="sfrom" value="${esc(s.from||'')}" aria-label="Start time">–<input type="time" data-a="sto" value="${esc(s.to||'')}" aria-label="End time"></span>
-          <button type="button" data-a="sdel" aria-label="Delete step">✕</button></div>`).join('')}</div>
+          <button type="button" data-a="sdel" aria-label="Delete step">✕</button>
+          <span class="times"><input type="time" data-a="sfrom" value="${esc(s.from||'')}" aria-label="Start time">–<input type="time" data-a="sto" value="${esc(s.to||'')}" aria-label="End time"></span></div>`).join('')}</div>
         <form class="addStep"><input type="text" id="st-${t.id}" placeholder="Add a small step" aria-label="New step">
           <span class="times"><input type="time" id="sf-${t.id}" value="${a}" aria-label="Start time">–<input type="time" id="stt-${t.id}" value="${b}" aria-label="End time"></span>
           <button type="submit">Add</button></form>`:''}
