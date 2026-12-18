@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning focus</title>
+<meta name="claude:search" content="A cute daily planner on a cream background with blue and purple accents, for starting the day without procrastinating. Write today's tasks, split each into small time-boxed steps with start and end times, work on the first step with a 25-minute pomodoro timer, and tick daily habits like drinking water, exercise and reading in a weekly habit tracker with cute icons. Like a to-do list, pomodoro timer and habit tracker in one, with a lavender hills illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#1b1a24);--card:light-dark(#ffffff,#26243a);--ink:light-dark(#26233a,#f1eefb);--soft:light-dark(#7d7891,#b3adc8);--line:light-dark(#efe8da,#34314a);--or:#5b7cfa;--ord:#4058d6;--orl:light-dark(#e4eaff,#2f3560);--gr:light-dark(#ece5fd,#3a3160);--grd:#7c5cd6;--sh:0 10px 30px light-dark(rgba(120,110,180,.16),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:999px;border:0;padding:0 18px;font-weight:600;cursor:pointer;background:var(--orl);color:var(--ord)}
+button:disabled{opacity:.35;cursor:default}
+.pri{background:linear-gradient(135deg,var(--or),var(--grd));color:#fff;box-shadow:0 8px 18px rgba(91,124,250,.35)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input[type=text]{font-size:16px;min-height:48px;border:0;background:var(--card);border-radius:999px;padding:0 20px;width:100%;box-shadow:var(--sh)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:600}
+h1 b{font-weight:700}
+h2{font-size:22px;margin:0;font-weight:600}
+header{padding-block:28px 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#today{color:var(--soft);margin-top:6px}
+.sunav{width:64px;height:64px;flex:none;border-radius:50%;background:var(--orl);display:grid;place-items:center}
+.chips{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 22px}
+.chip{display:grid;justify-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500}
+.chip span{width:64px;height:64px;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:32px;box-shadow:var(--sh);overflow:hidden}
+.pad{padding:22px}
+/* focus */
+.scene{display:block;width:100%;height:auto;aspect-ratio:16/7}
+#focusBody{margin-top:-34px;position:relative;background:var(--card);border-radius:32px 32px 0 0;padding:24px 22px 22px}
+.lbl{display:inline-flex;align-items:center;gap:6px;color:var(--grd);font-weight:600;font-size:14px;background:var(--gr);border-radius:999px;padding:4px 12px}
+#fTask{color:var(--soft);margin:12px 0 2px;font-weight:500}
+#fStep{font-size:clamp(24px,4vw,32px);line-height:1.15;font-weight:700;margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#splitBox{display:none;gap:8px;flex-wrap:wrap}
+#splitBox input{flex:1 1 220px;background:var(--bg);box-shadow:none}
+.offer{background:var(--orl);border-radius:20px;padding:12px 16px;margin-top:18px;display:flex;align-items:center;gap:12px;font-size:14px}
+.offer b{display:block;font-size:15px}
+/* timer */
+.timer{display:grid;justify-items:center;gap:14px;text-align:center}
+.modes{display:flex;gap:8px;background:var(--bg);padding:5px;border-radius:999px}
+.modes button{background:transparent;color:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--card);color:var(--ord);box-shadow:var(--sh)}
+.ring{position:relative;width:min(230px,64vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+#rBg{stroke:var(--orl)}#rFg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.ring .t{position:absolute;inset:0;display:grid;place-content:center}
+#clock{font-size:clamp(40px,9vw,52px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+#mode{color:var(--soft);font-weight:500}
+#poms{display:flex;gap:6px;align-items:center;color:var(--soft);font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--orl)}.dot.on{background:var(--or)}
+/* list */
+.sec{margin-top:26px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.add{display:flex;gap:8px;margin-bottom:14px}
+.add input{flex:1}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.task{background:var(--card);border-radius:24px;padding:14px 16px;box-shadow:var(--sh)}
+.task.on{box-shadow:inset 0 0 0 2px var(--or),var(--sh)}
+.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.th .name{flex:1 1 140px;font-weight:600;overflow-wrap:anywhere}
+.done>.name,.step.done span{text-decoration:line-through;color:var(--soft)}
+.chk{appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--or);flex:none;cursor:pointer;display:grid;place-items:center;margin:0;background:var(--card)}
+.chk:checked{background:var(--or)}
+.chk:checked::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+.meta{color:var(--soft);font-size:13px}
+.tools{display:flex;gap:2px;margin-left:auto}
+.tools button,.step button{background:transparent;color:var(--soft);padding:0 10px;min-width:40px}
+.tools .fx{background:var(--orl);color:var(--ord)}
+.steps{display:grid;gap:2px;margin:10px 0 0 36px}
+.step{display:flex;align-items:center;gap:10px;min-height:40px}
+.step span{flex:1;overflow-wrap:anywhere}
+.addStep{display:flex;gap:8px;margin:8px 0 0 36px}
+.addStep input{background:var(--bg);box-shadow:none;min-height:44px}
+.bar{height:8px;border-radius:8px;background:var(--orl);margin:10px 0 0 36px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:8px}
+.empty{color:var(--soft);padding:12px 4px}
+/* habits */
+.hab{background:var(--card);border-radius:24px;padding:14px 16px;box-shadow:var(--sh)}
+.hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hh .name{flex:1 1 120px;font-weight:600;overflow-wrap:anywhere}
+.streak{font-size:13px;font-weight:600;color:var(--grd);background:var(--gr);border-radius:999px;padding:3px 10px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.day{display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--soft)}
+.day button{width:100%;max-width:40px;aspect-ratio:1;min-height:36px;padding:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;position:relative;overflow:hidden}
+.day button i{position:absolute;inset:auto 0 0 0;background:var(--or);opacity:.35}
+.day button.full{background:linear-gradient(135deg,var(--or),var(--grd));color:#fff}
+.day.now{color:var(--ord);font-weight:700}
+.day.now button{outline:2px solid var(--or);outline-offset:1px}
+.water{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.glass{display:flex;gap:4px;flex-wrap:wrap}
+.glass span{width:14px;height:20px;border-radius:3px 3px 6px 6px;border:2px solid #7cb7e6}
+.glass span.on{background:#a9d3f2}
+.water button{min-height:40px;min-width:44px;padding:0 12px}
+.hadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.hadd input[type=text]{flex:1 1 180px}
+.hadd label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.hadd input[type=number]{width:64px;min-height:44px;border:0;border-radius:14px;padding:0 10px;font-size:16px;background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+footer{color:var(--soft);font-size:14px;padding-block:28px 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;display:none;align-items:center;gap:10px;font-weight:500;max-width:calc(100% - 32px);z-index:5}
+#toast button{background:var(--or);color:#fff;min-height:36px}
+@media(prefers-reduced-motion:reduce){#rFg{transition:none}html{scroll-behavior:auto}}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+.step{flex-wrap:wrap;padding:4px 0}
+.step span{flex:1 1 140px}
+.times{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--soft)}
+input[type=time]{font:inherit;font-size:16px;min-height:40px;border:0;border-radius:12px;padding:0 6px;background:var(--orl);color:var(--ord);font-weight:600;width:auto;min-width:122px}
+.addStep{flex-wrap:wrap}
+.addStep input[type=text]{flex:1 1 180px}
+#splitBox input[type=text]{flex:1 1 220px}
+#fTime{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:600;font-size:14px;color:var(--ord);background:var(--orl);border-radius:999px;padding:4px 12px}
+#fTime:empty{display:none}
+.ico{width:54px;height:54px;flex:none;border-radius:16px;display:grid;place-items:center}
+.ico svg{width:44px;height:44px}
+.ico.water{background:#e2efff}.ico.sport{background:#ece5fd}.ico.read{background:#fff3cf}.ico.sleep{background:#e4eaff}.ico.star{background:#fde8f3}
+:root[data-theme=dark] .ico{background:#34314a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ico{background:#34314a}}
+.hadd select{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:14px;padding:0 10px;background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div>
+    <h1 id="hello">Good morning!</h1>
+    <div id="today"></div>
+  </div>
+  <div class="sunav" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="10" fill="#8b6fe0"/><g stroke="#c4b5f7" stroke-width="3" stroke-linecap="round"><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M8 32l3-3M29 11l3-3"/></g><circle cx="17" cy="19" r="1.4" fill="#fff"/><circle cx="23" cy="19" r="1.4" fill="#fff"/><path d="M17 23q3 2.5 6 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
+</div></header>
+
+<main class="wrap">
+  <nav class="chips" aria-label="Page sections">
+    <a class="chip" href="#focus-sec"><span><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="17" r="10" fill="#8b6fe0"/><path d="M15 7c-2-3 2-5 4-3" stroke="#5b7cfa" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M15 12v6l4 2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>Focus</a>
+    <a class="chip" href="#tasks"><span><svg width="30" height="30" viewBox="0 0 30 30"><rect x="5" y="4" width="20" height="23" rx="5" fill="#a9d3f2"/><rect x="10" y="2" width="10" height="5" rx="2.5" fill="#5f9bd1"/><path d="M10 15l3 3 6-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Tasks</a>
+    <a class="chip" href="#habits-sec"><span><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 27V14" stroke="#5b7cfa" stroke-width="3" stroke-linecap="round"/><path d="M15 16C8 16 6 10 6 7c6 0 9 3 9 9zM15 13c0-6 4-9 10-9 0 5-3 9-10 9z" fill="#b39cf5"/></svg></span>Habits</a>
+  </nav>
+
+  <div class="grid" id="focus-sec">
+    <div class="card" aria-live="polite">
+      <svg class="scene" viewBox="0 0 400 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecff"/><stop offset="1" stop-color="#d6ccfa"/></linearGradient></defs>
+        <rect width="400" height="175" fill="url(#sky)"/>
+        <circle cx="250" cy="92" r="42" fill="#fff3cf"/>
+        <g fill="#ffffff" opacity=".9"><ellipse cx="70" cy="40" rx="34" ry="12"/><ellipse cx="92" cy="32" rx="22" ry="13"/><ellipse cx="330" cy="30" rx="28" ry="10"/><ellipse cx="348" cy="24" rx="16" ry="10"/></g>
+        <path d="M0 110 Q90 60 190 104 T400 92 V175 H0Z" fill="#c9bbf6"/>
+        <path d="M0 130 Q110 90 230 128 T400 116 V175 H0Z" fill="#8fa6f7"/>
+        <path d="M0 150 Q120 128 260 152 T400 146 V175 H0Z" fill="#5b7cfa"/>
+        <g><rect x="58" y="112" width="4" height="22" fill="#5a4b7a"/><ellipse cx="60" cy="108" rx="13" ry="18" fill="#8b6fe0"/><path d="M60 92 V124" stroke="#6a4fc4" stroke-width="2"/></g>
+        <g><rect x="340" y="104" width="4" height="22" fill="#5a4b7a"/><circle cx="342" cy="100" r="13" fill="#4058d6"/></g>
+        <g><rect x="318" y="114" width="3" height="16" fill="#5a4b7a"/><ellipse cx="319" cy="110" rx="9" ry="13" fill="#b39cf5"/></g>
+        <g fill="none" stroke="#6a4fc4" stroke-width="2" stroke-linecap="round"><path d="M150 46 q5 -5 10 0 q5 -5 10 0"/><path d="M180 60 q4 -4 8 0 q4 -4 8 0"/></g>
+      </svg>
+      <div id="focusBody">
+        <span class="lbl">Do this first</span><span id="fTime"></span>
+        <div id="fTask"></div>
+        <p id="fStep"></p>
+        <div class="row" id="fBtns">
+          <button class="pri" id="stepDone">Step done</button>
+          <button id="skip">Switch task</button>
+        </div>
+        <form id="splitBox">
+          <input type="text" id="splitIn" placeholder="First small step, e.g. open the report file" aria-label="First small step">
+          <span class="times"><input type="time" id="splitFrom" aria-label="Start time">–<input type="time" id="splitTo" aria-label="End time"></span>
+          <button class="pri" type="submit">Add</button>
+        </form>
+        <div class="offer"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#8b6fe0"/><path d="M11 19l5 5 9-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>One small step is enough</b>No need to think about everything right now.</div></div>
+      </div>
+    </div>
+
+    <div class="card pad timer">
+      <h2>Focus timer</h2>
+      <div class="modes" role="group" aria-label="Timer type">
+        <button id="mFocus" aria-pressed="true">Focus 25</button>
+        <button id="mBreak" aria-pressed="false">Break 5</button>
+      </div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7cfa"/><stop offset="1" stop-color="#8b6fe0"/></linearGradient></defs><circle id="rBg" cx="60" cy="60" r="52"/><circle id="rFg" cx="60" cy="60" r="52"/></svg>
+        <div class="t"><div id="clock">25:00</div><div id="mode">Focus</div></div>
+      </div>
+      <div class="row" style="justify-content:center">
+        <button class="pri" id="go">Start</button>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="poms"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="sec" id="tasks">
+      <div class="head"><h2>Today's tasks</h2><button id="clearDone">Clear finished</button></div>
+      <form class="add" id="addTask">
+        <input type="text" id="taskIn" placeholder="Write one task..." aria-label="New task">
+        <button class="pri" type="submit">Add</button>
+      </form>
+      <ol id="list"></ol>
+    </section>
+
+    <section class="sec" id="habits-sec">
+      <div class="head"><h2>This week's habits</h2></div>
+      <form class="hadd" id="addHabit">
+        <input type="text" id="habIn" placeholder="New habit, e.g. morning walk" aria-label="New habit">
+        <select id="habIco" aria-label="Icon"><option value="auto">Auto icon</option><option value="water">Water</option><option value="sport">Exercise</option><option value="read">Book</option><option value="sleep">Sleep</option><option value="star">Star</option></select>
+        <label for="habN">Daily goal <input type="number" id="habN" min="1" max="20" value="1"></label>
+        <button class="pri" type="submit">Add</button>
+      </form>
+      <ol id="habits"></ol>
+    </section>
+  </div>
+
+  <footer><span>Saved automatically in this browser. No sign-up needed.</span><span>Starter items are examples, feel free to delete them.</span></footer>
+</main>
+<div id="toast" role="status"><span id="tMsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const KEY='fokusPagi.v1', $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const face=(x,y,c)=>`<circle cx="${x-4}" cy="${y}" r="1.6" fill="${c}"/><circle cx="${x+4}" cy="${y}" r="1.6" fill="${c}"/><path d="M${x-3} ${y+3.5}q3 2.5 6 0" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="${x-7}" cy="${y+3}" r="1.6" fill="#ff9fc6" opacity=".8"/><circle cx="${x+7}" cy="${y+3}" r="1.6" fill="#ff9fc6" opacity=".8"/>`;
+const ICONS={
+  water:`<svg viewBox="0 0 40 40"><path d="M10 8h20l-2.5 26a3 3 0 0 1-3 2.6h-9a3 3 0 0 1-3-2.6z" fill="#fff" stroke="#5f9bd1" stroke-width="2.2"/><path d="M11.4 17h17.2l-1.6 17a2 2 0 0 1-2 1.8h-10a2 2 0 0 1-2-1.8z" fill="#8ec5f2"/><circle cx="25" cy="13" r="1.6" fill="#8ec5f2"/>${face(20,24,'#2d5f93')}</svg>`,
+  sport:`<svg viewBox="0 0 40 40"><rect x="3" y="13" width="6" height="14" rx="2.5" fill="#8b6fe0"/><rect x="31" y="13" width="6" height="14" rx="2.5" fill="#8b6fe0"/><rect x="8" y="16" width="4" height="8" rx="1.5" fill="#b39cf5"/><rect x="28" y="16" width="4" height="8" rx="1.5" fill="#b39cf5"/><rect x="12" y="18" width="16" height="4" rx="2" fill="#5a4b7a"/><circle cx="20" cy="20" r="8" fill="#c4b5f7"/>${face(20,19,'#4b3a8c')}</svg>`,
+  read:`<svg viewBox="0 0 40 40"><path d="M20 10c-4-3-10-3-15-2v22c5-1 11-1 15 2z" fill="#fff" stroke="#5b7cfa" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 10c4-3 10-3 15-2v22c-5-1-11-1-15 2z" fill="#e4eaff" stroke="#5b7cfa" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 10v22" stroke="#5b7cfa" stroke-width="2"/>${face(12.5,18,'#4058d6')}<path d="M24 15h7M24 19h7M24 23h5" stroke="#8fa6f7" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  sleep:`<svg viewBox="0 0 40 40"><path d="M27 30A13 13 0 1 1 22 6a10 10 0 0 0 5 24z" fill="#c4b5f7"/><text x="27" y="13" font-size="9" font-weight="700" fill="#5b7cfa" font-family="Poppins,sans-serif">z</text><text x="31" y="8" font-size="6" font-weight="700" fill="#5b7cfa" font-family="Poppins,sans-serif">z</text>${face(15,20,'#4b3a8c')}</svg>`,
+  star:`<svg viewBox="0 0 40 40"><path d="M20 4l4.7 10 10.8 1.3-8 7.4 2.1 10.7L20 28.2l-9.6 5.2 2.1-10.7-8-7.4L15.3 14z" fill="#ffd36e" stroke="#e8a93a" stroke-width="1.6" stroke-linejoin="round"/>${face(20,19,'#8a5a12')}</svg>`};
+const guessIcon=n=>/water|drink|minum|air/i.test(n)?'water':/exerc|sport|run|walk|gym|yoga|olahraga|lari|jalan/i.test(n)?'sport':/read|book|baca|buku/i.test(n)?'read':/sleep|tidur|bed/i.test(n)?'sleep':'star';
+const sampleHabits=()=>[
+  {id:uid(),name:'Drink water',icon:'water',target:8,unit:'glasses',log:{}},
+  {id:uid(),name:'Exercise 15 minutes',icon:'sport',target:1,log:{}},
+  {id:uid(),name:'Read 5 pages',icon:'read',target:1,log:{}}];
+const sample=()=>({tasks:[
+  {id:uid(),title:'Make final project slides',open:true,steps:[
+    {id:uid(),t:'Open the template and make a copy',d:true,from:'08:00',to:'08:15'},
+    {id:uid(),t:'Write the current way on slide 2',d:false,from:'08:15',to:'08:45'},
+    {id:uid(),t:'Write the hypothesis',d:false,from:'08:45',to:'09:10'}]},
+  {id:uid(),title:'Reply to important emails',open:false,steps:[]}],
+  habits:sampleHabits(),focusId:null,poms:{day:dayKey(),n:0},timer:{mode:'focus',left:1500,endAt:null}});
+const TR={'Minum air':'Drink water','Olahraga 15 menit':'Exercise 15 minutes','Baca 10 halaman':'Read 5 pages','Bikin slide final project':'Make final project slides','Balas email penting':'Reply to important emails','Buka template dan buat salinan':'Open the template and make a copy','Tulis cara sekarang di slide 2':'Write the current way on slide 2','Tulis hipotesis':'Write the hypothesis','gelas':'glasses','kali':'times'};
+let state;
+function load(d){
+  let s=d&&d.tasks?d:null;
+  if(!s)try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.tasks)s=x}catch(e){}
+  s=s||sample();
+  if(!s.habits)s.habits=sampleHabits();
+  s.tasks.forEach(t=>{t.title=TR[t.title]||t.title;t.steps.forEach(st=>{st.t=TR[st.t]||st.t})});
+  s.habits.forEach(h=>{h.name=TR[h.name]||h.name;h.unit=TR[h.unit]||h.unit;if(!h.icon)h.icon=guessIcon(h.name)});
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const LEN={focus:1500,break:300};
+let undoData=null,toastT,tick,actx;
+const toMin=t=>{const m=/^(\d\d):(\d\d)$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const fromMin=n=>{n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+function nextSlot(t){
+  const last=[...(t?t.steps:[])].reverse().find(s=>toMin(s.to)!=null);
+  const now=new Date(),nm=Math.ceil((now.getHours()*60+now.getMinutes())/5)*5;
+  const f=last?toMin(last.to):nm;return [fromMin(f),fromMin(f+25)];
+}
+const hr=new Date().getHours();
+$('hello').textContent=hr<11?'Good morning!':hr<15?'Good afternoon!':hr<19?'Good evening!':'Good night!';
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+
+function isDone(t){return t.steps.length?t.steps.every(s=>s.d):!!t.d}
+function focusTask(){return state.tasks.find(x=>x.id===state.focusId&&!isDone(x))||state.tasks.find(x=>!isDone(x))||null}
+const range=s=>s.from||s.to?`${s.from||'--:--'} – ${s.to||'--:--'}`:'';
+function renderFocus(){
+  const t=focusTask(),step=t&&t.steps.find(s=>!s.d);
+  $('splitBox').style.display='none';$('fBtns').style.display='flex';$('fTime').textContent='';
+  if(!t){$('fTask').textContent='';$('fStep').textContent=state.tasks.length?'All done for today. Great job!':'Write one task below to get started.';$('fBtns').style.display='none';return}
+  $('fTask').textContent=t.title;
+  if(step){$('fStep').textContent=step.t;$('fTime').textContent=range(step)}
+  else{$('fStep').textContent='This task still feels big. What is the first small step?';$('splitBox').style.display='flex';$('fBtns').style.display='none';
+    if(!$('splitFrom').value){const [a,b]=nextSlot(t);$('splitFrom').value=a;$('splitTo').value=b}}
+  $('skip').disabled=state.tasks.filter(x=>!isDone(x)).length<2;
+}
+function renderList(){
+  const f=focusTask();
+  $('list').innerHTML=state.tasks.length?state.tasks.map((t,i)=>{
+    const dn=isDone(t),n=t.steps.length,k=t.steps.filter(s=>s.d).length,[a,b]=nextSlot(t);
+    return `<li class="task${f&&f.id===t.id?' on':''}" data-id="${t.id}">
+      <div class="th${dn?' done':''}">
+        <input type="checkbox" class="chk" data-a="tdone" ${dn?'checked':''} aria-label="Mark task done">
+        <span class="name">${esc(t.title)}</span>
+        <span class="meta">${n?k+'/'+n+' steps':'not split yet'}</span>
+        <span class="tools">
+          <button class="fx" data-a="focus">Focus</button>
+          <button data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button>
+          <button data-a="down" aria-label="Move down" ${i<state.tasks.length-1?'':'disabled'}>↓</button>
+          <button data-a="open">${t.open?'Close':'Steps'}</button>
+          <button data-a="del" aria-label="Delete task">✕</button>
+        </span>
+      </div>
+      ${n?`<div class="bar"><i style="width:${Math.round(k/n*100)}%"></i></div>`:''}
+      ${t.open?`<div class="steps">${t.steps.map(s=>`<div class="step${s.d?' done':''}" data-s="${s.id}">
+          <input type="checkbox" class="chk" data-a="sdone" ${s.d?'checked':''} aria-label="Mark step done"><span>${esc(s.t)}</span>
+          <span class="times"><input type="time" data-a="sfrom" value="${esc(s.from||'')}" aria-label="Start time">–<input type="time" data-a="sto" value="${esc(s.to||'')}" aria-label="End time"></span>
+          <button type="button" data-a="sdel" aria-label="Delete step">✕</button></div>`).join('')}</div>
+        <form class="addStep"><input type="text" id="st-${t.id}" placeholder="Add a small step" aria-label="New step">
+          <span class="times"><input type="time" id="sf-${t.id}" value="${a}" aria-label="Start time">–<input type="time" id="stt-${t.id}" value="${b}" aria-label="End time"></span>
+          <button type="submit">Add</button></form>`:''}
+    </li>`}).join(''):'<li class="empty">No tasks yet. Start with the one on your mind.</li>';
+}
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function weekDays(){const d=new Date();d.setHours(12,0,0,0);const off=(d.getDay()+6)%7;return DN.map((n,i)=>{const x=new Date(d);x.setDate(d.getDate()-off+i);return {n,k:dk(x),fut:i>off,now:i===off}})}
+function streak(hb){const d=new Date();d.setHours(12,0,0,0);let c=0;if((hb.log[dk(d)]||0)<hb.target)d.setDate(d.getDate()-1);while((hb.log[dk(d)]||0)>=hb.target){c++;d.setDate(d.getDate()-1)}return c}
+function renderHabits(){
+  const wk=weekDays(),tk=dk(new Date());
+  $('habits').innerHTML=state.habits.length?state.habits.map(hb=>{
+    const s=streak(hb),c=hb.log[tk]||0,ic=ICONS[hb.icon]?hb.icon:'star';
+    return `<li class="hab" data-h="${hb.id}">
+      <div class="hh"><span class="ico ${ic}" aria-hidden="true">${ICONS[ic]}</span><span class="name">${esc(hb.name)}</span>${s?`<span class="streak">${s}-day streak</span>`:''}
+        <span class="tools"><button data-a="hdel" aria-label="Delete habit">✕</button></span></div>
+      <div class="week">${wk.map(w=>{const v=hb.log[w.k]||0,full=v>=hb.target;
+        return `<div class="day${w.now?' now':''}">${w.n}<button data-a="hday" data-k="${w.k}" ${w.fut?'disabled':''} class="${full?'full':''}" aria-label="${w.n}: ${v} of ${hb.target}">${full?'✓':(hb.target>1&&v?v:'')}${!full&&v?`<i style="height:${Math.round(v/hb.target*100)}%"></i>`:''}</button></div>`}).join('')}</div>
+      ${hb.target>1?`<div class="water"><span class="glass">${Array.from({length:hb.target},(_,i)=>`<span class="${i<c?'on':''}"></span>`).join('')}</span>
+        <span>Today ${c}/${hb.target} ${esc(hb.unit||'times')}</span>
+        <button data-a="hminus" aria-label="Minus one">−</button><button class="pri" data-a="hplus" aria-label="Plus one">+1</button></div>`:''}
+    </li>`}).join(''):'<li class="empty">No habits yet. Add one you want to keep.</li>';
+}
+function renderTimer(){
+  const tm=state.timer,left=tm.endAt?Math.max(0,Math.round((tm.endAt-Date.now())/1000)):tm.left;
+  $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('mode').textContent=tm.mode==='focus'?'Focus':'Break';
+  const c=2*Math.PI*52;$('rFg').style.strokeDasharray=c;$('rFg').style.strokeDashoffset=c*(1-left/LEN[tm.mode]);
+  $('go').textContent=tm.endAt?'Pause':(left<LEN[tm.mode]?'Resume':'Start');
+  $('mFocus').setAttribute('aria-pressed',tm.mode==='focus');$('mBreak').setAttribute('aria-pressed',tm.mode==='break');
+  if(state.poms.day!==dayKey())state.poms={day:dayKey(),n:0};
+  const n=state.poms.n;
+  $('poms').innerHTML=Array.from({length:Math.max(4,n)},(_,i)=>`<span class="dot${i<n?' on':''}"></span>`).join('')+`<span>${n} focus session${n===1?'':'s'} today</span>`;
+  if(tm.endAt&&left===0)finish();
+  document.title=tm.endAt?$('clock').textContent+' · Morning focus':'Morning focus';
+}
+function render(){renderFocus();renderList();renderHabits();renderTimer();save()}
+
+function chime(){try{actx=actx||new AudioContext();[0,.25,.5].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.22);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.25)})}catch(e){}}
+function finish(){
+  const tm=state.timer;clearInterval(tick);tm.endAt=null;
+  if(tm.mode==='focus'){state.poms.n++;tm.mode='break';toast('Focus session done. Take a 5-minute break.',false)}
+  else{tm.mode='focus';toast('Break is over. Ready for one more session?',false)}
+  tm.left=LEN[tm.mode];chime();render();
+}
+function startTick(){clearInterval(tick);tick=setInterval(renderTimer,500)}
+$('go').onclick=()=>{const tm=state.timer;
+  try{actx=actx||new AudioContext();actx.resume()}catch(e){}
+  if(tm.endAt){tm.left=Math.max(0,Math.round((tm.endAt-Date.now())/1000));tm.endAt=null;clearInterval(tick)}
+  else{tm.endAt=Date.now()+tm.left*1000;startTick()}
+  render()};
+$('reset').onclick=()=>{const tm=state.timer;tm.endAt=null;tm.left=LEN[tm.mode];clearInterval(tick);render()};
+const setMode=m=>{const tm=state.timer;tm.mode=m;tm.endAt=null;tm.left=LEN[m];clearInterval(tick);render()};
+$('mFocus').onclick=()=>setMode('focus');$('mBreak').onclick=()=>setMode('break');
+
+function toast(msg,canUndo){$('tMsg').textContent=msg;$('undo').style.display=canUndo?'':'none';$('toast').style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').style.display='none';undoData=null},5000)}
+function snap(msg){undoData=JSON.stringify({tasks:state.tasks,habits:state.habits});toast(msg,true)}
+$('undo').onclick=()=>{if(undoData){const u=JSON.parse(undoData);state.tasks=u.tasks;state.habits=u.habits;undoData=null;render()}$('toast').style.display='none'};
+
+$('addTask').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;
+  const t={id:uid(),title:v,open:true,steps:[]};state.tasks.push(t);if(!focusTask()||state.tasks.length===1)state.focusId=t.id;$('taskIn').value='';render()};
+$('splitBox').onsubmit=e=>{e.preventDefault();const v=$('splitIn').value.trim(),t=focusTask();if(!v||!t)return;
+  t.steps.push({id:uid(),t:v,d:false,from:$('splitFrom').value,to:$('splitTo').value});$('splitIn').value='';$('splitFrom').value='';$('splitTo').value='';render()};
+$('stepDone').onclick=()=>{const t=focusTask();if(!t)return;const s=t.steps.find(x=>!x.d);if(s){snap('Step done. One more down!');s.d=true}render()};
+$('skip').onclick=()=>{const open=state.tasks.filter(x=>!isDone(x));if(open.length<2)return;const i=open.indexOf(focusTask());state.focusId=open[(i+1)%open.length].id;render()};
+$('clearDone').onclick=()=>{if(!state.tasks.some(isDone))return;snap('Finished tasks cleared.');state.tasks=state.tasks.filter(t=>!isDone(t));render()};
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('.task');
+  const i=state.tasks.findIndex(t=>t.id===li.dataset.id),t=state.tasks[i],a=b.dataset.a;
+  if(a==='focus'){state.focusId=t.id;$('focus-sec').scrollIntoView()}
+  else if(a==='up'&&i>0)[state.tasks[i-1],state.tasks[i]]=[state.tasks[i],state.tasks[i-1]];
+  else if(a==='down'&&i<state.tasks.length-1)[state.tasks[i+1],state.tasks[i]]=[state.tasks[i],state.tasks[i+1]];
+  else if(a==='open')t.open=!t.open;
+  else if(a==='del'){snap('Task deleted.');state.tasks.splice(i,1)}
+  else if(a==='sdel'){snap('Step deleted.');const sid=b.closest('.step').dataset.s;t.steps=t.steps.filter(s=>s.id!==sid)}
+  else return;
+  render();
+});
+$('list').addEventListener('change',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const t=state.tasks.find(x=>x.id===b.closest('.task').dataset.id);
+  const st=b.closest('.step')&&t.steps.find(s=>s.id===b.closest('.step').dataset.s);
+  if(b.dataset.a==='tdone'){const v=b.checked;if(t.steps.length)t.steps.forEach(s=>s.d=v);else t.d=v}
+  else if(b.dataset.a==='sdone')st.d=b.checked;
+  else if(b.dataset.a==='sfrom'){st.from=b.value;save();renderFocus();return}
+  else if(b.dataset.a==='sto'){st.to=b.value;save();renderFocus();return}
+  else return;
+  render();
+});
+$('list').addEventListener('submit',e=>{
+  e.preventDefault();const t=state.tasks.find(x=>x.id===e.target.closest('.task').dataset.id);
+  const v=$('st-'+t.id).value.trim();if(!v)return;
+  t.steps.push({id:uid(),t:v,d:false,from:$('sf-'+t.id).value,to:$('stt-'+t.id).value});render();const n=$('st-'+t.id);if(n)n.focus();
+});
+
+$('addHabit').onsubmit=e=>{e.preventDefault();const v=$('habIn').value.trim();if(!v)return;
+  const n=Math.min(20,Math.max(1,parseInt($('habN').value)||1)),ic=$('habIco').value;
+  state.habits.push({id:uid(),name:v,icon:ic==='auto'?guessIcon(v):ic,target:n,unit:'times',log:{}});$('habIn').value='';$('habN').value=1;$('habIco').value='auto';render()};
+$('habits').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=state.habits.findIndex(x=>x.id===b.closest('.hab').dataset.h),hb=state.habits[i],a=b.dataset.a,tk=dk(new Date());
+  if(a==='hdel'){snap('Habit deleted.');state.habits.splice(i,1)}
+  else if(a==='hday'){const k=b.dataset.k,v=hb.log[k]||0;hb.log[k]=hb.target===1?(v?0:1):(v>=hb.target?0:v+1)}
+  else if(a==='hplus')hb.log[tk]=Math.min(hb.target,(hb.log[tk]||0)+1);
+  else if(a==='hminus')hb.log[tk]=Math.max(0,(hb.log[tk]||0)-1);
+  else return;
+  render();
+});
+addEventListener('claude:export',e=>{
+  e.detail.setRows('#list',state.tasks.map(t=>({Task:t.title,Done:isDone(t)?'yes':'no',Steps:t.steps.map(s=>(s.d?'[x] ':'[ ] ')+(range(s)?range(s)+' ':'')+s.t).join('; ')})));
+  e.detail.setRows('#habits',state.habits.map(hb=>({Habit:hb.name,Goal:hb.target,Today:hb.log[dk(new Date())]||0,Streak:streak(hb)})));
+});
+
+const start=d=>{state=load(d);if(state.timer.endAt)startTick();render();window.claude?.hot?.snapshot?.(()=>state)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
